@@ -1,4 +1,7 @@
 # macOS on RedmiBook Pro 15S
+
+> 当前 EFI 已支持 **macOS 15 (Sequoia)**。
+
 ## 配置
 
 Type | Spec
@@ -9,20 +12,39 @@ RAM | 16 GB 3200 MHz DDR4
 Wi-Fi | Intel® Wi-Fi 6 AX200
 Audio | Realtek ALC256
 
-## 安装时需要关闭的驱动
+## macOS 15 最新进展与驱动变更
+
+相比早期版本，当前 EFI 主要做了以下更新以适配 macOS 15 (Sequoia)：
+
+驱动 | 版本 | 说明
+:---------|:---------|:---------
+TurboAPU.kext | 0.7.3 | 替代原 `BFixup` + `NootedRed` 方案提供 Vega APU 图形加速（`NootedRed.kext` `1.3.4` 仍在 `Kexts/` 中保留，但在 `config.plist` 中默认禁用）
+ForbiddenItlwm.kext | 0.8.0 | 替代 `AirportItlwm.kext` 用于 macOS 15 下的 Intel Wi-Fi 驱动
+BTLEAdvFixup.kext | 0.9.14 | 配合 `BlueToolFixup.kext` (`2.7.2`)、`IntelBluetoothFirmware.kext` (`2.4.0`) 与 `-btleadv` 修复蓝牙
+AMFIPass.kext | 1.4.1 | 配合 `-amfipassbeta` 处理 AMFI 校验
+RyzenHV-sleepfix.kext | 0.7.8 | 睡眠与 AMD SVM 虚拟化相关修复（配合 `rhv_enable_svm=1 rhv_allow_users=1`）
+HoRNDIS.kext | 9.2 | Android USB RNDIS 共享网络驱动（备用联网）
+
+当前 `boot-args`：
+```text
+-amfipassbeta -btleadv rhv_enable_svm=1 rhv_allow_users=1 amfi_get_out_of_my_way=0x1 ipc_control_port_options=0
+```
+
+> 注：如果不需要使用 `TurboAPU`，可在 `config.plist` 中禁用 `TurboAPU.kext` 并重新启用 `NootedRed.kext`；仓库中的三码（`SystemSerialNumber` / `MLB` / `SystemUUID`）为公开示例值，使用前请自行生成并替换。
+
+## 安装时需要关闭的驱动（旧版参考）
 
 驱动 | 
 :---------|
-AirportItlwm |
+ForbiddenItlwm / AirportItlwm |
 IntelBluetoothFirmware |
-IntelBluetoothInjector | 
-IntelBTPatcher | 
+BTLEAdvFixup | 
 BlueToolFixup | 
 ~~NootedRed~~ | 
 
-> 当系统完全安装完毕时（系统激活完毕）将以上关闭驱动再次打开，如果你是5800H只需要修改AMD内核补丁即可。当前`OpenCore 1.0.2`
+> 当系统完全安装完毕时（系统激活完毕）将以上关闭驱动再次打开，如果你是5800H只需要修改AMD内核补丁即可。
 
-## 开启半硬解
+## ~~开启半硬解（旧版 NootedRed 方案）~~
 
 驱动 | 
 :---------| 
