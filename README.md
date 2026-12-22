@@ -34,37 +34,6 @@ HoRNDIS.kext | 9.2 | Android USB RNDIS 共享网络驱动（备用联网）
 >
 > 仓库 [Results/OEM](Results/OEM) 目录中附带了从 Windows 11 提取的原始 ACPI 表（含 `DSDT.aml`、`DSDT.dsl` 及各 `SSDT*.aml`，已移除包含系统激活密钥的 `MSDM.aml`），供制作或调试 ACPI 补丁参考。
 
-## 安装时需要关闭的驱动（旧版参考）
-
-驱动 | 
-:---------|
-ForbiddenItlwm / AirportItlwm |
-IntelBluetoothFirmware |
-BTLEAdvFixup | 
-BlueToolFixup | 
-~~NootedRed~~ | 
-
-> 当系统完全安装完毕时（系统激活完毕）将以上关闭驱动再次打开，如果你是5800H只需要修改AMD内核补丁即可。
-
-## ~~开启半硬解（旧版 NootedRed 方案）~~
-
-驱动 | 
-:---------| 
-BFixup | 
-NootedRed（原版） | 
-
-> 顺序上请注意BFixup需要在NootedRed之前
-
-首次启动先使用终端关闭硬件加速，设置好opengl再开启硬件加速
-```shell
-# 关闭硬件加速
-/Applications/Google\ Chrome.app --args --disable-gpu
-```
-
-用chrome浏览器打开`chrome://flags/`
-![chrome开启OpenGl](images/chrome开启OpenGl.png)
-
-
 ## 虚拟化问题
 目前仅只有Ventura（mac os 13.x）运行VirtualBox需要sudo。我只是用来安装Debian然后在里面安装docker完成项目的编译打包工作（内存只需要分配300MB），当然如果你有更复杂的操作可以考虑买一块RK3399开发版来满足你的需求，这两者目前我都有使用。
 
