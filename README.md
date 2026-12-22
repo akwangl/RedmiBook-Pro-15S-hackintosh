@@ -76,10 +76,7 @@ log show --last 20m | grep "Wake reason"
 
 ACPI文件 | 作用
 :---------|:---------
-SSDT-BATT-fix | 修复电池循环
 SSDT-BTIF.aml | 解决睡眠后电池百分比读数问题
-
-> 这两个同时开启，电池百分比会用一段时间突然显示低电量（5%）实际上充电口是绿灯
 
 电源设置
 ![电池](images/s3/电池-1.jpg)
