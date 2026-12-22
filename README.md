@@ -60,16 +60,18 @@ HoRNDIS.kext | 9.2 | Android USB RNDIS 共享网络驱动（备用联网）
 
 > 如需自动安装推荐版本的 Docker Desktop（4.43.2 / build 199162）或自动停止正在运行的虚拟机，可追加 `--stop-vms --stop-docker --install-docker` 参数；如需还原修改，可追加 `--undo`。
 
-## ~~睡眠问题~~
-~~通过ACPI补丁可以开启S3睡眠，但是会有些问题（第二个C口外界设备会导致秒醒）睡眠日志如下~~
-```text
-2024-09-03 09:52:49.341426+0800 0x75       Default     0x0                  0      0    kernel: (AppleACPIPlatform) AppleACPIPlatformPower Wake reason: GP17
-2024-09-03 09:52:49.341427+0800 0x75       Default     0x0                  0      0    kernel: (AppleACPIPlatform) AppleACPIPlatformPower Wake reason: GP17
-```
-~~当前问题尚未能解决，如果改问题解决请联系我。~~
+## 睡眠与电源管理
+当前 S3 睡眠已可正常使用：通过 ACPI 补丁 + `SSDT-GPRW.aml` + `SSDT-USB.aml` + `RyzenHV-sleepfix.kext` 修复后，可稳定进入 `Normal Sleep` 并由电源键/开盖（`PWRB`）或外设（`HID`）正常唤醒，不再出现早期的 `GP17` 秒醒问题。
 
-### 查看睡眠唤醒
-```text
+推荐关闭不必要的唤醒源以保证睡眠稳定：
+```shell
+sudo pmset -a hibernatemode 0 powernap 0 womp 0 proximitywake 0 tcpkeepalive 0 standby 0
+```
+
+### 查看睡眠与唤醒日志
+```shell
+pmset -g log | grep -E "Sleep\s|Wake\s|DarkWake\s" | tail -n 30
+# 或查看最近唤醒原因
 log show --last 20m | grep "Wake reason"
 ```
 ![睡眠正常](images/睡眠正常.png)
