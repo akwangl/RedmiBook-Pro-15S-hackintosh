@@ -39,18 +39,23 @@ HoRNDIS.kext | 9.2 | Android USB RNDIS 共享网络驱动（备用联网）
 
 应用层（Docker Desktop / Parallels Desktop 等）需配合 [ryzen-hypervisor.framework](https://github.com/weachy/ryzen-hypervisor.framework) 初始化一次：
 
-1. 前往 [OverlordDev/ryzen-hypervisor.framework v0.7.8](https://github.com/OverlordDev/ryzen-hypervisor.framework/releases/tag/v0.7.8) 下载 `ryzenhv-0.7.8-macos-x86_64.tar.gz` 并解压（建议解压到 `~/Downloads/`）：
+1. 克隆仓库 [weachy/ryzen-hypervisor.framework](https://github.com/weachy/ryzen-hypervisor.framework)：
+   ```bash
+   git clone https://github.com/weachy/ryzen-hypervisor.framework.git
+   cd ryzen-hypervisor.framework
+   ```
+2. 前往 [OverlordDev/ryzen-hypervisor.framework v0.7.8](https://github.com/OverlordDev/ryzen-hypervisor.framework/releases/tag/v0.7.8) 下载 `ryzenhv-0.7.8-macos-x86_64.tar.gz`，放到上面的 `ryzen-hypervisor.framework` 目录中并解压：
    ```bash
    tar xzf ryzenhv-0.7.8-macos-x86_64.tar.gz
    xattr -dr com.apple.quarantine ryzenhv-0.7.8-macos-x86_64
    ```
-2. 使用仓库中的 [rhv-init-apps.sh](https://github.com/weachy/ryzen-hypervisor.framework/blob/main/rhv-init-apps.sh) 执行一次应用层初始化（会按需提示输入 `sudo` 密码）：
+3. 在仓库目录内执行 [rhv-init-apps.sh](https://github.com/weachy/ryzen-hypervisor.framework/blob/main/rhv-init-apps.sh) 初始化一次（会按需提示输入 `sudo` 密码）：
    ```bash
    # （可选）先做一次只读诊断检查
-   bash <(curl -fsSL https://raw.githubusercontent.com/weachy/ryzen-hypervisor.framework/main/rhv-init-apps.sh) --check
+   ./rhv-init-apps.sh --check
 
-   # 一键初始化（若压缩包不在 ~/Downloads/，请追加 --rhv-dir /你的路径/ryzenhv-0.7.8-macos-x86_64）
-   bash <(curl -fsSL https://raw.githubusercontent.com/weachy/ryzen-hypervisor.framework/main/rhv-init-apps.sh)
+   # 一键初始化（若解压目录名或位置不同，可追加 --rhv-dir /你的路径/ryzenhv-0.7.8-macos-x86_64）
+   ./rhv-init-apps.sh
    ```
 
 > 如需自动安装推荐版本的 Docker Desktop（4.43.2 / build 199162）或自动停止正在运行的虚拟机，可追加 `--stop-vms --stop-docker --install-docker` 参数；如需还原修改，可追加 `--undo`。
