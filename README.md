@@ -35,7 +35,25 @@ HoRNDIS.kext | 9.2 | Android USB RNDIS 共享网络驱动（备用联网）
 > 仓库 [Results/OEM](Results/OEM) 目录中附带了从 Windows 11 提取的原始 ACPI 表（含 `DSDT.aml`、`DSDT.dsl` 及各 `SSDT*.aml`，已移除包含系统激活密钥的 `MSDM.aml`），供制作或调试 ACPI 补丁参考。
 
 ## 虚拟化问题
-目前仅只有Ventura（mac os 13.x）运行VirtualBox需要sudo。我只是用来安装Debian然后在里面安装docker完成项目的编译打包工作（内存只需要分配300MB），当然如果你有更复杂的操作可以考虑买一块RK3399开发版来满足你的需求，这两者目前我都有使用。
+当前 EFI 已集成 `RyzenHV-sleepfix.kext`（`0.7.8`，配合 `boot-args` 中的 `rhv_enable_svm=1 rhv_allow_users=1 amfi_get_out_of_my_way=0x1`），用于在 AMD 平台上开启与修复 SVM 硬件虚拟化支持（注意 BIOS 中需开启 SVM / 虚拟化选项）。
+
+应用层（Docker Desktop / Parallels Desktop 等）需配合 [ryzen-hypervisor.framework](https://github.com/weachy/ryzen-hypervisor.framework) 初始化一次：
+
+1. 前往仓库 [Releases 页面](https://github.com/weachy/ryzen-hypervisor.framework/releases) 下载 `ryzenhv-0.7.8-macos-x86_64.tar.gz` 并解压（建议解压到 `~/Downloads/`）：
+   ```bash
+   tar xzf ryzenhv-0.7.8-macos-x86_64.tar.gz
+   xattr -dr com.apple.quarantine ryzenhv-0.7.8-macos-x86_64
+   ```
+2. 使用仓库中的 [rhv-init-apps.sh](https://github.com/weachy/ryzen-hypervisor.framework/blob/main/rhv-init-apps.sh) 执行一次应用层初始化（会按需提示输入 `sudo` 密码）：
+   ```bash
+   # （可选）先做一次只读诊断检查
+   bash <(curl -fsSL https://raw.githubusercontent.com/weachy/ryzen-hypervisor.framework/main/rhv-init-apps.sh) --check
+
+   # 一键初始化（若压缩包不在 ~/Downloads/，请追加 --rhv-dir /你的路径/ryzenhv-0.7.8-macos-x86_64）
+   bash <(curl -fsSL https://raw.githubusercontent.com/weachy/ryzen-hypervisor.framework/main/rhv-init-apps.sh)
+   ```
+
+> 如需自动安装推荐版本的 Docker Desktop（4.43.2 / build 199162）或自动停止正在运行的虚拟机，可追加 `--stop-vms --stop-docker --install-docker` 参数；如需还原修改，可追加 `--undo`。
 
 ## ~~睡眠问题~~
 ~~通过ACPI补丁可以开启S3睡眠，但是会有些问题（第二个C口外界设备会导致秒醒）睡眠日志如下~~
