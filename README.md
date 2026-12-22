@@ -39,7 +39,7 @@ HoRNDIS.kext | 9.2 | Android USB RNDIS 共享网络驱动（备用联网）
 
 应用层（Docker Desktop / Parallels Desktop 等）需配合 [ryzen-hypervisor.framework](https://github.com/weachy/ryzen-hypervisor.framework) 初始化一次：
 
-1. 前往仓库 [Releases 页面](https://github.com/weachy/ryzen-hypervisor.framework/releases) 下载 `ryzenhv-0.7.8-macos-x86_64.tar.gz` 并解压（建议解压到 `~/Downloads/`）：
+1. 前往 [OverlordDev/ryzen-hypervisor.framework v0.7.8](https://github.com/OverlordDev/ryzen-hypervisor.framework/releases/tag/v0.7.8) 下载 `ryzenhv-0.7.8-macos-x86_64.tar.gz` 并解压（建议解压到 `~/Downloads/`）：
    ```bash
    tar xzf ryzenhv-0.7.8-macos-x86_64.tar.gz
    xattr -dr com.apple.quarantine ryzenhv-0.7.8-macos-x86_64
