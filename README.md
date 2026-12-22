@@ -22,7 +22,7 @@ TurboAPU.kext | 0.7.3 | 替代原 `BFixup` + `NootedRed` 方案提供 Vega APU �
 ForbiddenItlwm.kext | 0.8.0 | 替代 `AirportItlwm.kext` 用于 macOS 15 下的 Intel Wi-Fi 驱动
 BTLEAdvFixup.kext | 0.9.14 | 配合 `BlueToolFixup.kext` (`2.7.2`)、`IntelBluetoothFirmware.kext` (`2.4.0`) 与 `-btleadv` 修复蓝牙
 AMFIPass.kext | 1.4.1 | 配合 `-amfipassbeta` 处理 AMFI 校验
-RyzenHV-sleepfix.kext | 0.7.8 | 睡眠与 AMD SVM 虚拟化相关修复（配合 `rhv_enable_svm=1 rhv_allow_users=1`）
+RyzenHV-sleepfix.kext | 0.7.8 | AMD SVM 虚拟化与运行 Docker/虚拟机时的睡眠唤醒修复（配合 `rhv_enable_svm=1 rhv_allow_users=1`）
 HoRNDIS.kext | 9.2 | Android USB RNDIS 共享网络驱动（备用联网）
 
 当前 `boot-args`：
@@ -61,7 +61,7 @@ HoRNDIS.kext | 9.2 | Android USB RNDIS 共享网络驱动（备用联网）
 > 如需自动安装推荐版本的 Docker Desktop（4.43.2 / build 199162）或自动停止正在运行的虚拟机，可追加 `--stop-vms --stop-docker --install-docker` 参数；如需还原修改，可追加 `--undo`。
 
 ## 睡眠与电源管理
-当前 S3 睡眠已可正常使用：通过 ACPI 补丁 + `SSDT-GPRW.aml` + `SSDT-USB.aml` + `RyzenHV-sleepfix.kext` 修复后，可稳定进入 `Normal Sleep` 并由电源键/开盖（`PWRB`）或外设（`HID`）正常唤醒，不再出现早期的 `GP17` 秒醒问题。
+当前 S3 睡眠已可正常使用：通过 ACPI 补丁 + `SSDT-GPRW.aml` + `SSDT-USB.aml` 修复后，可稳定进入 `Normal Sleep` 并由电源键/开盖（`PWRB`）或外设（`HID`）正常唤醒，不再出现早期的 `GP17` 秒醒问题（`RyzenHV-sleepfix.kext` 另用于解决运行 Docker 时的睡眠唤醒问题）。
 
 推荐关闭不必要的唤醒源以保证睡眠稳定：
 ```shell
