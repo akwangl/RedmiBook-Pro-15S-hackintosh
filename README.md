@@ -24,6 +24,7 @@ BTLEAdvFixup.kext | 0.9.14 | 配合 `BlueToolFixup.kext` (`2.7.2`)、`IntelBluet
 AMFIPass.kext | 1.4.1 | 配合 `-amfipassbeta` 处理 AMFI 校验
 RyzenHV-sleepfix.kext | 0.7.8 | AMD SVM 虚拟化与运行 Docker/虚拟机时的睡眠唤醒修复（配合 `rhv_enable_svm=1 rhv_allow_users=1`）
 HoRNDIS.kext | 9.2 | Android USB RNDIS 共享网络驱动（备用联网）
+USBMap.kext | 1.0 | USB 端口定制（将内置蓝牙、摄像头、指纹标记为内建 `UsbConnector = 255`，辅助睡眠唤醒）
 
 当前 `boot-args`：
 ```text
@@ -80,6 +81,22 @@ ACPI文件 | 作用
 :---------|:---------
 SSDT-BTIF.aml | 解决睡眠后电池百分比读数问题
 SSDT-FixXHC.aml | 修复 USB 控制器（XHC）睡眠问题
+
+### 实测睡眠记录（2026-12-23 ~ 2026-12-25）
+实测开启 `hibernatemode 0`、`powernap 0`、`womp 0`、`proximitywake 0`、`tcpkeepalive 0`、`standby 0` 后，`pmset -g log` 记录如下：
+
+* **插电过夜睡眠**：`2026-12-23 18:14` 进入睡眠至 `2026-12-24 08:35`（约 14.3 小时，`51667 secs`），由 `PWRB/User` 正常唤醒（`Wake from Normal Sleep [CDNVA]`）。
+* **纯电池过夜睡眠**：`2026-12-24 18:29`（电量 `99%`）进入睡眠至 `2026-12-25 08:34`（约 14 小时），由 `PWRB/User` 正常唤醒，唤醒后电量仍为 `99%`。
+* **日间短时睡眠**：多次 5 分钟～1.5 小时（`313s` / `577s` / `951s` / `5563s`）空闲睡眠均稳定进入 `Normal Sleep` 并正常唤醒，未出现秒醒或异常唤醒。
+
+```text
+2026-12-23 18:14:11 +0800 Sleep  Entering Sleep state due to 'Idle Sleep':TCPKeepAlive=disabled Using AC (Charge:100%) 51667 secs
+2026-12-24 08:35:18 +0800 Wake   Wake from Normal Sleep [CDNVA] : due to PWRB/User Using AC (Charge:100%)
+2026-12-24 18:29:27 +0800 Sleep  Entering Sleep state due to 'Idle Sleep':TCPKeepAlive=disabled Using Batt (Charge:99%)
+2026-12-25 08:34:08 +0800 Wake   Wake from Normal Sleep [CDNVA] : due to PWRB/User Using BATT (Charge:99%)
+```
+
+> 注：以上长时睡眠日志采集于本机加载 `USBMap.kext` 之前；本次同步已新增 `USBMap.kext`（内建蓝牙/摄像头/指纹），新配置下的睡眠表现可继续观察验证。
 
 电源设置
 ![电池](images/s3/电池-1.jpg)
