@@ -26,7 +26,7 @@ RyzenHV-sleepfix.kext | 0.7.8 | AMD SVM 虚拟化与运行 Docker/虚拟机时�
 RyzenXHCIBootFix.kext | 1.2.0 | 修复 AMD XHC USB 控制器引导与睡眠唤醒问题
 USBMap.kext | 1.0 | USB 端口定制（将内置蓝牙、摄像头、指纹标记为内建 `UsbConnector = 255`，辅助睡眠唤醒）
 VoodooI2C.kext / VoodooI2CHID.kext | 2.9.1 / 1.0 | 配合 `VoodooGPIO.kext` (`1.1`) 与 `VoodooInput.kext` (`1.1.6`)，驱动 Goodix I2C 触控板（GPIO 中断模式）与原生多指手势
-RestrictEvents.kext | 1.1.7 | 配合 `Lilu.kext` (`1.7.2`) 处理系统限制与兼容性修复
+RestrictEvents.kext | 1.1.7 ([weachy/RestrictEvents](https://github.com/weachy/RestrictEvents)) | 配合 `Lilu.kext` (`1.7.2`) 处理系统限制与兼容性修复（使用 weachy 分支构建版，非上游主线版本）
 HoRNDIS.kext | 9.2 | Android USB RNDIS 共享网络驱动（备用联网）
 
 当前 `boot-args`：
@@ -37,6 +37,7 @@ HoRNDIS.kext | 9.2 | Android USB RNDIS 共享网络驱动（备用联网）
 > 注：
 > * 本 EFI 中的 `BTLEAdvFixup.kext`（`0.9.15`，来自 [ForbiddenItlwm PR #212](https://github.com/retropineaple/ForbiddenItlwm/pull/212)）与 `BlueToolFixup.kext`（`2.7.3`，来自 [BrcmPatchRAM PR #46](https://github.com/acidanthera/BrcmPatchRAM/pull/46)）均采用 **PR 附件构建版本，并非上游主线（mainline）正式发布版**，请注意区分并按需自行替换。
 >   * **替换原因**：上游主线版本在 macOS 15 上对 `bluetoothd` / `BlueTool` 的 `__TEXT` 段打补丁时，易触发 APFS 压缩页哈希校验失败导致 `SIGBUS` 崩溃（长时间运行或睡眠唤醒后蓝牙异常/无响应）；这两个 PR 改用进程私有 COW 页写入并正确处理 macOS 13+ 的代码签名限制，同时保留了 Fast-Connect A2DP 修复（解决蓝牙耳机“已连接但无声音”）。
+> * `RestrictEvents.kext`（`1.1.7`）使用的是 [weachy/RestrictEvents](https://github.com/weachy/RestrictEvents) 分支版本，**并非 Acidanthera 上游主线版本**。
 > * 仓库中的三码（`SystemSerialNumber` / `MLB` / `SystemUUID`）为公开示例值，使用前请自行生成并替换。
 >
 > 仓库 [Results/OEM](Results/OEM) 目录中附带了从 Windows 11 提取的原始 ACPI 表（含 `DSDT.aml`、`DSDT.dsl` 及各 `SSDT*.aml`，已移除包含系统激活密钥的 `MSDM.aml`），供制作或调试 ACPI 补丁参考。
