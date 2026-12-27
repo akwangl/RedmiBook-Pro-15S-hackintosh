@@ -20,7 +20,7 @@ Audio | Realtek ALC256
 :---------|:---------|:---------
 TurboAPU.kext | 0.7.5 | 替代原 `BFixup` + `NootedRed` 方案提供 Vega APU 图形加速
 ForbiddenItlwm.kext | 0.8.0 | 替代 `AirportItlwm.kext` 用于 macOS 15 下的 Intel Wi-Fi 驱动
-BTLEAdvFixup.kext | 0.9.15 (PR 构建版) | 配合 `BlueToolFixup.kext` (`2.7.3` PR 构建版)、`IntelBluetoothFirmware.kext` (`2.4.0`) 与 `-btleadv` 修复蓝牙与低功耗广播（注：二者均为 PR 附件构建版本，非上游主线正式发布版）
+BTLEAdvFixup.kext | 0.9.15 (PR 构建版) | 配合 `BlueToolFixup.kext` (`2.7.3` PR 构建版)、`IntelBluetoothFirmware.kext` (`2.4.0`) 与 `-btleadv` 修复蓝牙与低功耗广播（见 [ForbiddenItlwm PR #212](https://github.com/retropineaple/ForbiddenItlwm/pull/212) 与 [BrcmPatchRAM PR #46](https://github.com/acidanthera/BrcmPatchRAM/pull/46)）
 AMFIPass.kext | 1.4.1 | 配合 `-amfipassbeta` 处理 AMFI 校验
 RyzenHV-sleepfix.kext | 0.7.8 | AMD SVM 虚拟化与运行 Docker/虚拟机时的睡眠唤醒修复（配合 `rhv_enable_svm=1 rhv_allow_users=1`）
 RyzenXHCIBootFix.kext | 1.2.0 | 修复 AMD XHC USB 控制器引导与睡眠唤醒问题
@@ -35,7 +35,7 @@ HoRNDIS.kext | 9.2 | Android USB RNDIS 共享网络驱动（备用联网）
 ```
 
 > 注：
-> * 本 EFI 中的 `BTLEAdvFixup.kext`（`0.9.15`）与 `BlueToolFixup.kext`（`2.7.3`）均采用 **PR 附件构建版本，并非上游主线（mainline）正式发布版**，请注意区分并按需自行替换。
+> * 本 EFI 中的 `BTLEAdvFixup.kext`（`0.9.15`，来自 [ForbiddenItlwm PR #212](https://github.com/retropineaple/ForbiddenItlwm/pull/212)）与 `BlueToolFixup.kext`（`2.7.3`，来自 [BrcmPatchRAM PR #46](https://github.com/acidanthera/BrcmPatchRAM/pull/46)）均采用 **PR 附件构建版本，并非上游主线（mainline）正式发布版**，请注意区分并按需自行替换。
 > * 仓库中的三码（`SystemSerialNumber` / `MLB` / `SystemUUID`）为公开示例值，使用前请自行生成并替换。
 >
 > 仓库 [Results/OEM](Results/OEM) 目录中附带了从 Windows 11 提取的原始 ACPI 表（含 `DSDT.aml`、`DSDT.dsl` 及各 `SSDT*.aml`，已移除包含系统激活密钥的 `MSDM.aml`），供制作或调试 ACPI 补丁参考。
