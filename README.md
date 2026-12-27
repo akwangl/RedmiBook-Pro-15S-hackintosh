@@ -38,6 +38,7 @@ HoRNDIS.kext | 9.2 | Android USB RNDIS 共享网络驱动（备用联网）
 > * 本 EFI 中的 `BTLEAdvFixup.kext`（`0.9.15`，来自 [ForbiddenItlwm PR #212](https://github.com/retropineaple/ForbiddenItlwm/pull/212)）与 `BlueToolFixup.kext`（`2.7.3`，来自 [BrcmPatchRAM PR #46](https://github.com/acidanthera/BrcmPatchRAM/pull/46)）均采用 **PR 附件构建版本，并非上游主线（mainline）正式发布版**，请注意区分并按需自行替换。
 >   * **替换原因**：上游主线版本在 macOS 15 上对 `bluetoothd` / `BlueTool` 的 `__TEXT` 段打补丁时，易触发 APFS 压缩页哈希校验失败导致 `SIGBUS` 崩溃（长时间运行或睡眠唤醒后蓝牙异常/无响应）；这两个 PR 改用进程私有 COW 页写入并正确处理 macOS 13+ 的代码签名限制，同时保留了 Fast-Connect A2DP 修复（解决蓝牙耳机“已连接但无声音”）。
 > * `RestrictEvents.kext`（`1.1.7`）使用的是 [weachy/RestrictEvents](https://github.com/weachy/RestrictEvents) 分支版本，**并非 Acidanthera 上游主线版本**。
+>   * **替换原因**：使用上游主线版本运行一段时间后，Apple 自带应用会出现打不开的情况，通常需要执行 `sudo purge` 才能临时打开一次；改用 `weachy/RestrictEvents` 分支版本可避免该问题。
 > * 仓库中的三码（`SystemSerialNumber` / `MLB` / `SystemUUID`）为公开示例值，使用前请自行生成并替换。
 >
 > 仓库 [Results/OEM](Results/OEM) 目录中附带了从 Windows 11 提取的原始 ACPI 表（含 `DSDT.aml`、`DSDT.dsl` 及各 `SSDT*.aml`，已移除包含系统激活密钥的 `MSDM.aml`），供制作或调试 ACPI 补丁参考。
