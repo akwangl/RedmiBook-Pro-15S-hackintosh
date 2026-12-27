@@ -70,7 +70,7 @@ HoRNDIS.kext | 9.2 | Android USB RNDIS 共享网络驱动（备用联网）
 > 如需自动安装推荐版本的 Docker Desktop（4.43.2 / build 199162）或自动停止正在运行的虚拟机，可追加 `--stop-vms --stop-docker --install-docker` 参数；如需还原修改，可追加 `--undo`。
 
 ## 睡眠与电源管理
-当前睡眠已可稳定使用（已移除 `SSDT-S3.aml` 与 S3 相关 ACPI 补丁）：通过 `SSDT-LID0.aml` + `SSDT-GPRW.aml` + `SSDT-FixXHC.aml` + `RyzenXHCIBootFix.kext` 修复后，可稳定进入 `Normal Sleep` 并由电源键/开盖（`PWRB`）或外设（`HID`）在约 1 秒内唤醒，不再出现早期的 `GP17` 秒醒或唤醒后蓝牙崩溃问题（`RyzenHV-sleepfix.kext` 另用于解决运行 Docker 时的睡眠唤醒问题）。
+当前睡眠已可稳定使用（已移除 `SSDT-S3.aml` 与 S3 相关 ACPI 补丁）：通过 `SSDT-LID0.aml` + `SSDT-GPRW.aml` + `SSDT-FixXHC.aml` + `RyzenXHCIBootFix.kext` 修复后，可稳定进入 `Normal Sleep` 并由电源键或开盖（`PWRB` / `AppleACPILid`）在约 1 秒内唤醒，不再出现早期的 `GP17` 秒醒或唤醒后蓝牙崩溃问题（`RyzenHV-sleepfix.kext` 另用于解决运行 Docker 时的睡眠唤醒问题）。
 
 推荐关闭不必要的唤醒源以保证睡眠稳定：
 ```shell
@@ -98,19 +98,24 @@ SSDT-FixXHC.aml | 修复 USB 控制器（XHC）睡眠问题
 * **插电过夜长睡（约 11.7 小时）**：`2026-12-26 21:35:59` 进入睡眠至 `2026-12-27 09:20:17`（`42258 secs`），期间 **0 次暗唤醒**，`WakeTime: 1.050 sec`；唤醒后触控板（`Critical Errors = 0`）、Wi-Fi 与蓝牙（`bluetoothd` 无重启/无崩溃）均正常。
 * **纯电池盒盖睡眠（约 38 分钟）**：`2026-12-27 09:27:53` 进入睡眠至 `10:06:19`（`2306 secs`），期间 **0 次暗唤醒**，`WakeTime: 1.055 sec`，唤醒后表显电量维持 `100%`。
 * **日间短时盒盖/蓝牙回连测试**：`2026-12-26 20:16`（12 分钟、`WakeTime: 1.062 sec`）与 `20:43`（35 分钟、`WakeTime: 1.051 sec`）均稳定进入 `Normal Sleep` 并正常唤醒，蓝牙耳机可自动回连。
+* **日间空闲睡眠复测（约 38 分钟）**：`2026-12-27 12:15:05` 进入睡眠至 `12:53:36`（`2311 secs`），期间 **0 次暗唤醒**，开盖唤醒 `WakeTime: 1.105 sec`，唤醒后 `bluetoothd`、外设与网络均正常。
 
 ```text
 2026-12-26 21:35:59 +0800 Sleep  Entering Sleep state due to 'Idle Sleep':TCPKeepAlive=disabled Using AC (Charge:100%) 42258 secs
 2026-12-27 09:20:17 +0800 Wake   Wake from Normal Sleep [CDNVA] : due to PWRB/User Using AC (Charge:100%)
 2026-12-27 09:27:53 +0800 Sleep  Entering Sleep state due to 'Idle Sleep':TCPKeepAlive=disabled Using Batt (Charge:100%) 2306 secs
 2026-12-27 10:06:19 +0800 Wake   Wake from Normal Sleep [CDNVA] : due to PWRB/User Using BATT (Charge:100%)
+2026-12-27 12:15:05 +0800 Sleep  Entering Sleep state due to 'Idle Sleep':TCPKeepAlive=disabled Using AC (Charge:100%) 2311 secs
+2026-12-27 12:53:36 +0800 Wake   Wake from Normal Sleep [CDNVA] : due to PWRB/UserActivity Assertion Using AC (Charge:100%)
 ```
 
-电源设置
-![电池](images/s3/电池-1.jpg)
-![电池接电源](images/s3//电池-2.jpg)
+### 已知限制：合盖外接 4K 显示器场景（目前无法解决）
+* **测试场景**：盒盖外接 4K 显示器（C 口转 DP，`3840x2160 @ 60Hz`）、USB 2.4G 键盘、蓝牙鼠标。
+* **实测表现**：可正常进入 `Normal Sleep` 并保持 0 暗唤醒（`2026-12-27 10:54:19` 入睡，持续 `3288 secs`），但**睡眠后无法通过 2.4G 键盘或蓝牙鼠标唤醒，只能通过开盖（或电源键）唤醒**（`WakeTime: 1.079 sec`，唤醒后外接屏与无线外设恢复正常）。
+* **结论**：即使关闭 `SSDT-GPRW.aml` 与 `GPRW->XPRW` 依然无法通过 2.4G 唤醒，且 `IORegistry` 显示两颗 USB 控制器均为 `kUSBSleepSupported = No`、`kUSBSleepPortCurrentLimit = 0`，**目前该睡眠唤醒场景无法解决**。
 
-> 电池选项中请设置1分钟后睡眠，如果不设置在唤醒盒盖时内屏显示器无法关闭。
+![合盖外接4K屏场景](images/合盖外接4K屏场景.jpg)
+![合盖外接4K屏唤醒限制](images/合盖外接4K屏唤醒限制.png)
 
 外接显示器用户，使用`BetterDisplay`软件来管理内屏显示体验会更加（由于我是4k显示器，红米这个本HDMI接口是残的只能4K30Hz体验太差了，无奈使用C to DP外接）
 ![BetterDisplay](images/BetterDisplay.jpg)
