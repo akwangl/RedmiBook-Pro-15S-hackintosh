@@ -70,7 +70,7 @@ HoRNDIS.kext | 9.2 | Android USB RNDIS 共享网络驱动（备用联网）
 > 如需自动安装推荐版本的 Docker Desktop（4.43.2 / build 199162）或自动停止正在运行的虚拟机，可追加 `--stop-vms --stop-docker --install-docker` 参数；如需还原修改，可追加 `--undo`。
 
 ## 睡眠与电源管理
-当前睡眠已可稳定使用（已移除 `SSDT-S3.aml` 与 S3 相关 ACPI 补丁）：通过 `SSDT-LID0.aml` + `SSDT-GPRW.aml` + `SSDT-FixXHC.aml` + `RyzenXHCIBootFix.kext` 修复后，可稳定进入 `Normal Sleep` 并由电源键或开盖（`PWRB` / `AppleACPILid`）在约 1 秒内唤醒，不再出现早期的 `GP17` 秒醒或唤醒后蓝牙崩溃问题（`RyzenHV-sleepfix.kext` 另用于解决运行 Docker 时的睡眠唤醒问题）。
+当前已正式支持 **ACPI S3 深度睡眠**并可稳定使用：通过新版 `SSDT-S3.aml`（配合 `_S3 to XS3 rename`，在 Darwin 下暴露 `_S3` 并对齐 `\CNSB=0` / `\DAS3=1`）+ `TurboAPU.kext`（S3 唤醒时等待 MP1 SMU 固件就绪并自动恢复）+ `SSDT-LID0.aml` + `SSDT-GPRW.aml` + `SSDT-FixXHC.aml` + `RyzenXHCIBootFix.kext`，可稳定进入 `ACPI: sleep states S3 S4 S5` 并在约 1 秒内由电源键或开盖（`PWRB` / `AppleACPILid`）唤醒（`RyzenHV-sleepfix.kext` 另用于解决运行 Docker 时的睡眠唤醒问题）。
 
 推荐关闭不必要的唤醒源以保证睡眠稳定：
 ```shell
@@ -87,26 +87,28 @@ log show --last 20m | grep "Wake reason"
 
 ACPI文件 | 作用
 :---------|:---------
+SSDT-S3.aml | 配合 `_S3 to XS3 rename` 补丁在 macOS 下启用 S3 睡眠并同步 `\CNSB=0`、`\DAS3=1`
 SSDT-LID0.aml | 配合 `HPTL->XPTL`、`_Q80->XQ80` 补丁修复盒盖睡眠与开盖唤醒
 SSDT-GPRW.aml | 配合 `GPRW->XPRW` 补丁防止 USB/外设误唤醒
 SSDT-BTIF.aml | 解决睡眠后电池百分比读数问题
 SSDT-FixXHC.aml | 修复 USB 控制器（XHC）睡眠问题
 
-### 实测睡眠记录（2026-12-26 ~ 2026-12-27）
-在 `hibernatemode 0`、`powernap 0`、`womp 0`、`proximitywake 0`、`tcpkeepalive 0`、`standby 0` 配置下，基于当前最新 EFI（无 S3 补丁）实测 `pmset -g log` 记录如下：
+### 实测睡眠记录（2026-12-28 ~ 2026-12-29，S3 启用版）
+在 `hibernatemode 0`、`powernap 0`、`womp 0`、`proximitywake 0`、`tcpkeepalive 0`、`standby 0` 配置下，基于当前 S3 启用版 EFI（`SSDT-S3.aml` + `TurboAPU` `feat/s3-wake`）实测结果如下：
 
-* **插电过夜长睡（约 11.7 小时）**：`2026-12-26 21:35:59` 进入睡眠至 `2026-12-27 09:20:17`（`42258 secs`），期间 **0 次暗唤醒**，`WakeTime: 1.050 sec`；唤醒后触控板（`Critical Errors = 0`）、Wi-Fi 与蓝牙（`bluetoothd` 无重启/无崩溃）均正常。
-* **纯电池盒盖睡眠（约 38 分钟）**：`2026-12-27 09:27:53` 进入睡眠至 `10:06:19`（`2306 secs`），期间 **0 次暗唤醒**，`WakeTime: 1.055 sec`，唤醒后表显电量维持 `100%`。
-* **日间短时盒盖/蓝牙回连测试**：`2026-12-26 20:16`（12 分钟、`WakeTime: 1.062 sec`）与 `20:43`（35 分钟、`WakeTime: 1.051 sec`）均稳定进入 `Normal Sleep` 并正常唤醒，蓝牙耳机可自动回连。
-* **日间空闲睡眠复测（约 38 分钟）**：`2026-12-27 12:15:05` 进入睡眠至 `12:53:36`（`2311 secs`），期间 **0 次暗唤醒**，开盖唤醒 `WakeTime: 1.105 sec`，唤醒后 `bluetoothd`、外设与网络均正常。
+* **拔电过夜 S3 长睡（约 7.5 小时）**：`2026-12-28 23:43:42` 进入睡眠至 `2026-12-29 07:12:39`（`26937 secs`），期间 **0 次暗唤醒**，`WakeTime: 1.055 sec`；整夜仅消耗 `263 mAh`（`3647 → 3384 mAh`，约 **`0.96%/小时`**），唤醒后触控板、蓝牙与网络均正常、无崩溃。
+* **拔电纯电池中长睡（约 2.5 小时）**：`2026-12-28 18:00:17` 进入睡眠至 `20:32:43`（`9146 secs`），期间 **0 次暗唤醒**，`WakeTime: 1.055 sec`，电池消耗 `182 mAh`（约 `2.26%/小时`）。
+* **日间短/中时 S3 睡眠复测**：`14:16`（16 分钟、`WakeTime: 1.088 sec`）与 `21:24`（40 分钟、`WakeTime: 1.057 sec`）均正常唤醒；`TurboAPU` 探针记录 `down=5 up=5 fwWait=5 retry=0`（累计 5 次 S3 断电与唤醒等待全部一次恢复成功）。
 
 ```text
-2026-12-26 21:35:59 +0800 Sleep  Entering Sleep state due to 'Idle Sleep':TCPKeepAlive=disabled Using AC (Charge:100%) 42258 secs
-2026-12-27 09:20:17 +0800 Wake   Wake from Normal Sleep [CDNVA] : due to PWRB/User Using AC (Charge:100%)
-2026-12-27 09:27:53 +0800 Sleep  Entering Sleep state due to 'Idle Sleep':TCPKeepAlive=disabled Using Batt (Charge:100%) 2306 secs
-2026-12-27 10:06:19 +0800 Wake   Wake from Normal Sleep [CDNVA] : due to PWRB/User Using BATT (Charge:100%)
-2026-12-27 12:15:05 +0800 Sleep  Entering Sleep state due to 'Idle Sleep':TCPKeepAlive=disabled Using AC (Charge:100%) 2311 secs
-2026-12-27 12:53:36 +0800 Wake   Wake from Normal Sleep [CDNVA] : due to PWRB/UserActivity Assertion Using AC (Charge:100%)
+2026-12-28 14:16:08 +0800 Sleep  Entering Sleep state due to 'Software Sleep pid=175':TCPKeepAlive=disabled Using AC (Charge:100%) 1004 secs
+2026-12-28 14:32:52 +0800 Wake   Wake from Normal Sleep [CDNVA] : due to PWRB/UserActivity Assertion Using AC (Charge:100%)
+2026-12-28 18:00:17 +0800 Sleep  Entering Sleep state due to 'Idle Sleep':TCPKeepAlive=disabled Using Batt (Charge:100%) 9146 secs
+2026-12-28 20:32:43 +0800 Wake   Wake from Normal Sleep [CDNVA] : due to PWRB/User Using BATT (Charge:100%)
+2026-12-28 21:24:39 +0800 Sleep  Entering Sleep state due to 'Idle Sleep':TCPKeepAlive=disabled Using AC (Charge:95%) 2399 secs
+2026-12-28 22:04:38 +0800 Wake   Wake from Normal Sleep [CDNVA] : due to PWRB/User Using AC (Charge:95%)
+2026-12-28 23:43:42 +0800 Sleep  Entering Sleep state due to 'Idle Sleep':TCPKeepAlive=disabled Using Batt (Charge:100%) 26937 secs
+2026-12-29 07:12:39 +0800 Wake   Wake from Normal Sleep [CDNVA] : due to PWRB/User Using BATT (Charge:100%)
 ```
 
 ### 已知限制：合盖外接 4K 显示器场景（目前无法解决）
