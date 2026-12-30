@@ -28,6 +28,7 @@ USBMap.kext | 1.0 | USB 端口定制（将内置蓝牙、摄像头、指纹标�
 VoodooI2C.kext / VoodooI2CHID.kext | 2.9.1 / 1.0 | 配合 `VoodooGPIO.kext` (`1.1`) 与 `VoodooInput.kext` (`1.1.6`)，驱动 Goodix I2C 触控板（GPIO 中断模式）与原生多指手势
 RestrictEvents.kext | 1.1.7 ([weachy/RestrictEvents](https://github.com/weachy/RestrictEvents)) | 配合 `Lilu.kext` (`1.7.2`) 处理系统限制与兼容性修复（使用 weachy 分支构建版，非上游主线版本）
 HoRNDIS.kext | 9.2 | Android USB RNDIS 共享网络驱动（备用联网）
+LidWakeFix.kext | 1.0.0 ([KellanSo9/LidWakeFix](https://github.com/KellanSo9/LidWakeFix)) | 独立 IOKit 驱动，修复首次 S3 唤醒后 EC 停止发送 `_Q80` 导致后续合盖不睡眠的问题（紧急禁用参数 `-lidfixoff`）
 
 当前 `boot-args`：
 ```text
