@@ -18,7 +18,8 @@ Audio | Realtek ALC256
 
 驱动 | 版本 | 说明
 :---------|:---------|:---------
-TurboAPU.kext | 0.7.5 | 替代原 `BFixup` + `NootedRed` 方案提供 Vega APU 图形加速
+TurboAPU.kext | 0.7.6 | 替代原 `BFixup` + `NootedRed` 方案提供 Vega APU 图形加速（`main` 分支最新构建版）
+AppleALC.kext | 1.9.9 | Realtek ALC256 声卡驱动（注入 `layout-id = 21`，支持 3.5mm 二合一耳机与麦克风）
 ForbiddenItlwm.kext | 0.8.0 | 替代 `AirportItlwm.kext` 用于 macOS 15 下的 Intel Wi-Fi 驱动
 BTLEAdvFixup.kext | 0.9.15 (PR 构建版) | 配合 `BlueToolFixup.kext` (`2.7.3` PR 构建版)、`IntelBluetoothFirmware.kext` (`2.4.0`) 与 `-btleadv` 修复蓝牙与低功耗广播（见 [ForbiddenItlwm PR #212](https://github.com/retropineaple/ForbiddenItlwm/pull/212) 与 [BrcmPatchRAM PR #46](https://github.com/acidanthera/BrcmPatchRAM/pull/46)）
 AMFIPass.kext | 1.4.1 | 配合 `-amfipassbeta` 处理 AMFI 校验
@@ -32,7 +33,7 @@ LidWakeFix.kext | 1.0.0 ([KellanSo9/LidWakeFix](https://github.com/KellanSo9/Lid
 
 当前 `boot-args`：
 ```text
--amfipassbeta -btleadv rhv_enable_svm=1 rhv_allow_users=1 amfi_get_out_of_my_way=0x1 ipc_control_port_options=0
+-amfipassbeta -btleadv rhv_enable_svm=1 rhv_allow_users=1 amfi_get_out_of_my_way=0x1 ipc_control_port_options=0 -itlwmwakereset
 ```
 
 > 注：
@@ -138,4 +139,5 @@ sudo cp -r AMDMicrophone.kext /Library/Extensions/
 ![BetterDisplay](images/内置麦克风.jpg)
 
 ## 感谢
-[JokerAB](https://github.com/JokerAB)、`Lynx`、[维奇](https://github.com/weachy) 提供的帮助，贾拉德大佬的bfix驱动
+- [JokerAB](https://github.com/JokerAB)、`Lynx`、[维奇](https://github.com/weachy) 提供的帮助，贾拉德大佬的bfix驱动
+- [KellanSo9](https://github.com/KellanSo9) 贡献的 PR（[PR #19](https://github.com/akwangl/RedmiBook-Pro-15S-hackintosh/pull/19) 修复 S3 唤醒后合盖睡眠的 `LidWakeFix.kext`，以及 [PR #22](https://github.com/akwangl/RedmiBook-Pro-15S-hackintosh/pull/22) 将 ALC256 `layout-id` 优化为 `21` 修复 3.5mm 耳机麦）
