@@ -8,14 +8,6 @@
 		<array>
 			<dict>
 				<key>Comment</key>
-				<string>Enable S3 sleep and align CNSB=0 / DAS3=1 on Darwin</string>
-				<key>Enabled</key>
-				<true/>
-				<key>Path</key>
-				<string>SSDT-S3.aml</string>
-			</dict>
-			<dict>
-				<key>Comment</key>
 				<string>SSDT-LID0.aml</string>
 				<key>Enabled</key>
 				<true/>
@@ -93,6 +85,14 @@
 				<true/>
 				<key>Path</key>
 				<string>SSDT-FixXHC.aml</string>
+			</dict>
+			<dict>
+				<key>Comment</key>
+				<string>Enable S3 sleep and align CNSB=0 / DAS3=1 on Darwin</string>
+				<key>Enabled</key>
+				<true/>
+				<key>Path</key>
+				<string>SSDT-S3.aml</string>
 			</dict>
 		</array>
 		<key>Delete</key>
