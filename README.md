@@ -30,6 +30,7 @@ VoodooI2C.kext / VoodooI2CHID.kext | 2.9.1 / 1.0 | 配合 `VoodooGPIO.kext` (`1.
 RestrictEvents.kext | 1.1.7 ([weachy/RestrictEvents](https://github.com/weachy/RestrictEvents)) | 配合 `Lilu.kext` (`1.7.2`) 处理系统限制与兼容性修复（使用 weachy 分支构建版，非上游主线版本）
 HoRNDIS.kext | 9.2 | Android USB RNDIS 共享网络驱动（备用联网）
 LidWakeFix.kext | 1.0.0 ([KellanSo9/LidWakeFix](https://github.com/KellanSo9/LidWakeFix)) | 独立 IOKit 驱动，修复首次 S3 唤醒后 EC 停止发送 `_Q80` 导致后续合盖不睡眠的问题（紧急禁用参数 `-lidfixoff`）
+NativeTouchID.kext | 1.0.1 ([akwangl/NativeTouchID](https://github.com/akwangl/NativeTouchID)) | 配合用户态守护进程 `ntidd` 驱动内置 ELAN `04F3:0C70`（`elan70`）指纹传感器，提供原生 Touch ID 支持
 
 当前 `boot-args`：
 ```text
@@ -126,6 +127,51 @@ SSDT-FixXHC.aml | 修复 USB 控制器（XHC）睡眠问题
 
 ## 白果网卡
 目前仅测试过两块白果网卡`BCM94360CS2`、`BCM94360Z4`这两块网卡蓝牙正常， WI-FI无法使用。在windows中网卡是正常使用，Hackintool能够识别PCIE地址但是无法使用Wi-Fi
+
+## 指纹识别（Touch ID）
+
+当前 EFI 已集成 `NativeTouchID.kext`（`1.0.1`，基于 [akwangl/NativeTouchID](https://github.com/akwangl/NativeTouchID) `feat/elan70-sensor`），支持本机内置的 **ELAN USB `04F3:0C70`** 指纹传感器（`elan70` Match-on-Host 驱动，无需像 `goodix533c` 那样在 Windows 下导出 PSK），已在 macOS 15.8.4 下验证通过。
+
+### 安装与使用步骤
+
+1. **同步 EFI 并重启电脑**：确保 `EFI/OC/Kexts/NativeTouchID.kext` 已放入 ESP 并在 `config.plist` 的 `Kernel -> Add` 中位于 `Lilu.kext` 之后（本仓库 EFI 已配置好）。更新 EFI 后**需要重启电脑**使内核扩展生效。
+2. **确认内核扩展已加载**：
+   ```sh
+   kmutil showloaded | grep -i NativeTouchID
+   ```
+3. **安装用户态守护进程（`ntidd`）**：解压仓库内的 [TouchID/NativeTouchID-1.0.1-elan70-RELEASE.zip](TouchID/NativeTouchID-1.0.1-elan70-RELEASE.zip) 并运行安装脚本：
+   ```sh
+   unzip TouchID/NativeTouchID-1.0.1-elan70-RELEASE.zip
+   cd NativeTouchID-1.0.1-elan70-RELEASE
+   sudo ./install_daemon.sh          # 如需将日志输出到 /var/log/ntidd.log，可追加 --debug
+   ```
+4. **检查守护进程与传感器状态**：
+   ```sh
+   sudo ntidctl status
+   sudo ntidctl sensors    # 预期看到 elan70、present=1 / ready、pid=0x0c70、dim=80x80
+   sudo ntidctl list
+   ```
+5. **录入指纹**：打开 **系统设置 → 触控 ID 与密码 → 添加指纹**，按提示完成 10 次按压录入。请稳妥按压并在每次按压之间完全抬起手指，避免轻触被质量门禁拒识。
+6. **可选配置**：
+   * **启用 `sudo` 指纹认证（`pam_tid`）**：
+     ```sh
+     sed "s/^#auth/auth/" /etc/pam.d/sudo_local.template | sudo tee /etc/pam.d/sudo_local
+     ```
+     配置后在终端执行 `sudo -k true`，看到 `Password:` 时按指纹即可。
+   * **Chrome 密码自动填充使用 Touch ID**：在 `chrome://password-manager/settings` 中开启「填写密码时使用屏幕锁定」（Chrome 默认关闭）。
+
+### 支持情况与注意事项
+
+* **已实测通过场景**：系统设置指纹录入、锁屏解锁、密码 App 解锁、第三方 App / `LocalAuthentication` 弹窗、`sudo` 认证、Safari 与 Chrome 网页 Passkey（WebAuthn）、Safari 与 Chrome 表单密码自动填充。
+* **不支持的场景（黑苹果无硬件 Secure Enclave）**：App Store 购买/下载 Touch ID 确认（会回退为 Apple 账户密码验证）、Apple Pay 支付、FileVault 预启动解锁。
+* **安全建议**：由于没有硬件 Secure Enclave，指纹模板保存在 `/var/db/NativeTouchID`（`root` 权限 `0700`/`0600`），建议开启 **FileVault** 全盘加密。
+* **卸载方法**：
+  ```sh
+  cd NativeTouchID-1.0.1-elan70-RELEASE
+  sudo ./install_daemon.sh uninstall          # 仅卸载守护进程，保留指纹模板
+  sudo ./install_daemon.sh uninstall --purge  # 卸载并删除 /var/db/NativeTouchID 数据
+  ```
+  之后从 `EFI/OC/Kexts/` 和 `config.plist` 中移除 `NativeTouchID.kext` 并重启电脑即可。
 
 ## 内置麦克风
 1. Set csr-active-config to 01000000.
