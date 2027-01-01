@@ -162,7 +162,8 @@ SSDT-FixXHC.aml | 修复 USB 控制器（XHC）睡眠问题
 
 ### 支持情况与注意事项
 
-* **已实测通过场景**：系统设置指纹录入、锁屏解锁、密码 App 解锁、第三方 App / `LocalAuthentication` 弹窗、`sudo` 认证、Safari 与 Chrome 网页 Passkey（WebAuthn）、Safari 与 Chrome 表单密码自动填充。
+* **已实测通过场景**：系统设置指纹录入、锁屏解锁、**S3 睡眠唤醒直接解锁**、密码 App 解锁、第三方 App / `LocalAuthentication` 弹窗、`sudo` 认证、Safari 与 Chrome 网页 Passkey（WebAuthn）、Safari 与 Chrome 表单密码自动填充。
+* **S3 睡眠唤醒说明**：`config.plist` 的 `Kernel -> Patch` 中已包含一条针对 `as.vit9696.VirtualSMC`（`1.3.7`）的 1 字节内存补丁，将 `MSPS` 上次电源状态由静态 `0x04`（S4 休眠）修正为 `0x03`（S3 睡眠），避免 `biometrickitd` 在 S3 唤醒时误报 S5 重启锁定；冷开机/重启后首次登录仍正常要求输入密码。若后续升级 `VirtualSMC.kext`，请对应核对该补丁字节。
 * **不支持的场景（黑苹果无硬件 Secure Enclave）**：App Store 购买/下载 Touch ID 确认（会回退为 Apple 账户密码验证）、Apple Pay 支付、FileVault 预启动解锁。
 * **安全建议**：由于没有硬件 Secure Enclave，指纹模板保存在 `/var/db/NativeTouchID`（`root` 权限 `0700`/`0600`），建议开启 **FileVault** 全盘加密。
 * **卸载方法**：
